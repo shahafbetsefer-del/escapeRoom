@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חדר בריחה: סוד החנוכיה</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE: playful mission for 10-year-olds, warm and exciting, never scary.
+   IDEA: a locked temple vault on Hanukkah night; every solved room lights candles on the hanukkiah.
+   PICTURE: a large golden hanukkiah whose flames light up as the team escapes.
+   COLOUR and TYPE: deep night blue, candle gold, one coral accent; Secular One titles, Rubik text.
+   LAYOUT: hanukkiah and timer on top, room stepper, the room card beside a cipher toolkit, stacked on phones. */
+:root{color-scheme:dark;--bg:#0f1634;--bg2:#18224a;--card:#1e2a58;--line:#34437e;--ink:#fdf6e3;--soft:#c3cbea;--gold:#f6c343;--gold2:#ffe39a;--coral:#ff8a80;--teal:#3fd0c1}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Secular One',Rubik,Arial,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 20px;font-weight:700}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:radial-gradient(ellipse at 50% 100%,#2a3570 0%,var(--bg) 70%);padding:28px 0 8px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+.top h1{font-size:clamp(34px,5vw,52px);color:var(--gold)}
+.top p{color:var(--soft);margin:10px 0 18px;max-width:34em}
+.timer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.clock{font:700 34px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 18px;direction:ltr}
+.clock.low{color:var(--coral);border-color:var(--coral)}
+.btn-gold{background:var(--gold);color:#1b1f3b}
+.btn-ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.hanuk{width:100%;height:auto;display:block}
+.flame{transform-origin:center bottom;transform-box:fill-box;opacity:0;transition:opacity .6s}
+.flame.on{opacity:1;animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.92,1.08)}}
+@media(max-width:760px){.top .wrap{grid-template-columns:1fr}.top .pic{order:-1;max-width:480px;margin:0 auto}}
+</style>
+<header class="top">
+<div class="wrap">
+<div>
+<h1>סוד החנוכיה</h1>
+<p>נכנסתם למערה של המכבים – והדלת ננעלה! בכל חדר מחכה הודעה מוצפנת. פענחו אותה בעזרת אחד משלושת הצפנים, פתרו את החידה, ותדליקו עוד נרות בחנוכיה. כשכל הנרות ידלקו – תצאו לחופשי.</p>
+<div class="timer">
+<div class="clock" id="clock" aria-live="off">45:00</div>
+<button class="btn-gold" id="startBtn">התחילו את השעון</button>
+<button class="btn-ghost" id="resetBtn">התחלה מחדש</button>
+</div>
+</div>
+<div class="pic">
+<svg class="hanuk" viewBox="0 0 540 300" role="img" aria-label="חנוכיה – הנרות נדלקים עם כל חדר שפותרים">
+<defs>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd36b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe39a"/><stop offset="1" stop-color="#c8901d"/></linearGradient>
+<linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".5" stop-color="#ffc840"/><stop offset="1" stop-color="#ff7a2f"/></linearGradient>
+</defs>
+<ellipse cx="270" cy="286" rx="190" ry="10" fill="#000" opacity=".3"/>
+<path d="M200 284h140l-20-26h-100z" fill="url(#gold)"/>
+<rect x="260" y="150" width="20" height="112" rx="6" fill="url(#gold)"/>
+<g id="arms"></g>
+<g id="candles"></g>
+</svg>
+</div>
+</div>
+</header>
+
+<style>
+.steps{display:flex;gap:10px;flex-wrap:wrap;padding:18px 0}
+.step{display:flex;align-items:center;gap:8px;background:var(--bg2);border:2px solid var(--line);color:var(--soft);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.step.cur{border-color:var(--gold);color:var(--ink)}
+.step.done{background:var(--gold);border-color:var(--gold);color:#1b1f3b}
+.step:disabled{opacity:.55;cursor:not-allowed}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start;padding-bottom:40px}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.tag{display:inline-block;border-radius:999px;padding:4px 16px;font-weight:700;font-size:15px;color:#1b1f3b}
+.t-caesar{background:var(--gold)}.t-atbash{background:var(--teal)}.t-morse{background:var(--coral)}
+.room h2{font-size:clamp(28px,3.4vw,40px);margin:12px 0 8px}
+.story{color:var(--soft);margin:0 0 18px}
+.msg{display:flex;flex-wrap:wrap;gap:18px 30px;background:var(--bg2);border-radius:18px;padding:18px;margin-bottom:10px}
+.word{display:flex;flex-wrap:wrap;gap:6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sym{min-width:46px;height:50px;padding:0 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px;color:#1b1f3b}
+.sym.morse{font-size:20px;letter-spacing:3px;direction:ltr;unicode-bidi:isolate;min-width:64px}
+.slot{width:46px;height:50px;text-align:center;font-size:24px;font-weight:700;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--gold2)}
+.slot:focus{border-style:solid;border-color:var(--gold)}
+.note{font-size:14px;color:var(--soft);margin:0 0 20px}
+.riddle-q{font-weight:700;margin:0 0 10px}
+form.ans{display:flex;gap:10px;flex-wrap:wrap}
+form.ans input{flex:1 1 220px;min-height:52px;font-size:20px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.fb{min-height:28px;margin:10px 0 0;font-weight:700}
+.fb.bad{color:var(--coral)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(8px)}50%{transform:translateX(-8px)}75%{transform:translateX(4px)}}
+.hints{margin-top:18px;border-top:2px solid var(--line);padding-top:16px}
+.hints ol{margin:10px 0 0;padding-inline-start:22px;color:var(--gold2)}
+.hints li{margin-bottom:6px}
+.win{background:linear-gradient(160deg,#2b3a78,#1e2a58);border-color:var(--gold);text-align:center}
+.win h2{color:var(--gold);font-size:clamp(30px,4vw,46px);margin:10px 0}
+.fact{background:var(--bg2);border-radius:16px;padding:14px 18px;margin:16px 0;text-align:right}
+</style>
+<main class="wrap">
+<nav class="steps" id="steps" aria-label="החדרים"></nav>
+<div class="main">
+<section class="card room" id="room" aria-live="polite"></section>
+
+<style>
+.kit h2{font-size:28px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:var(--bg2);color:var(--soft);border:2px solid var(--line)}
+.tab[aria-selected=true]{color:#1b1f3b}
+.tab.k-caesar[aria-selected=true]{background:var(--gold);border-color:var(--gold)}
+.tab.k-atbash[aria-selected=true]{background:var(--teal);border-color:var(--teal)}
+.tab.k-morse[aria-selected=true]{background:var(--coral);border-color:var(--coral)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.grid.m{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.pair{background:var(--bg2);border-radius:10px;padding:6px 2px;text-align:center;font-weight:700}
+.pair b{display:block;font-size:22px}
+.pair span{display:block;font-size:20px;color:var(--gold2)}
+.pair .mc{direction:ltr;unicode-bidi:isolate;letter-spacing:2px;font-size:17px}
+.kit p{color:var(--soft);font-size:15px;margin:12px 0 0}
+</style>
+<aside class="card kit" aria-label="ארגז הכלים">
+<h2>ארגז הכלים של הסוכן</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="kitBody"></div>
+</aside>
+</div>
+
+<style>
+.teacher{margin:0 0 48px;color:var(--soft)}
+.teacher summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.teacher table{border-collapse:collapse;width:100%;margin-top:8px}
+.teacher td,.teacher th{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}
+</style>
+<details class="teacher card">
+<summary>למורה: איך מפעילים ותשובות (לא להציץ, סוכנים!)</summary>
+<p>מתאים לקבוצות של 2–4 ילדים, 30–45 דקות. כל חדר נפתח רק אחרי שפותרים את הקודם. בכל חדר יש 3 רמזים שנפתחים אחד אחרי השני. ההתקדמות נשמרת בדפדפן הזה בלבד.</p>
+<table><thead><tr><th>חדר</th><th>צופן</th><th>ההודעה המפוענחת</th><th>תשובה</th></tr></thead><tbody id="answers"></tbody></table>
+</details>
+</main>
+
+<script>
+{
+const A="אבגדהוזחטיכלמנסעפצקרשת";
+const FIN={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
+const base=c=>FIN[c]||c;
+const MORSE={"א":"•–","ב":"–•••","ג":"––•","ד":"–••","ה":"–––","ו":"•","ז":"––••","ח":"••••","ט":"••–","י":"••","כ":"–•–","ל":"•–••","מ":"––","נ":"–•","ס":"–•–•","ע":"•–––","פ":"•––•","צ":"•––","ק":"––•–","ר":"•–•","ש":"•••","ת":"–"};
+const enc={
+  caesar:c=>A[(A.indexOf(base(c))+3)%22],
+  atbash:c=>A[21-A.indexOf(base(c))],
+  morse:c=>MORSE[base(c)]
+};
+const NAMES={caesar:"צופן קיסר",atbash:"צופן אתב״ש",morse:"קוד מורס"};
+const ROOMS=[
+ {title:"חדר 1: המרתף החשוך",cipher:"caesar",
+  story:"הדלת נטרקה מאחוריכם! לאור הפנס אתם רואים אותיות חרוטות על הקיר. מישהו השאיר כאן חידה בצופן קיסר.",
+  plain:"אני מסתובב על רגל אחת",q:"מי אני?",keys:["סביבון"],answer:"סביבון",
+  hints:["בצופן קיסר כל אות זזה 3 מקומות. כדי לפענח – זוזו 3 אחורה: ד הופכת ל־א, ה הופכת ל־ב.","המילה הראשונה היא: אני.","משחקים בי בחנוכה, ועליי ארבע אותיות: נ, ג, ה, פ."],
+  fact:"על הסביבון כתוב נ ג ה פ – ״נס גדול היה פה״. בחוץ לארץ כתוב נ ג ה ש – ״נס גדול היה שם״."},
+ {title:"חדר 2: המטבח של המכבים",cipher:"atbash",
+  story:"נכנסתם למטבח עתיק. ריח של שמן חם באוויר! על לוח עץ כתובה חידה בצופן אתב״ש.",
+  plain:"אני עגולה ומטוגנת בשמן",q:"מי אני?",keys:["סופגני"],answer:"סופגנייה",
+  hints:["בצופן אתב״ש כל אות מתחלפת בבת הזוג שלה: א עם ת, ב עם ש, ג עם ר… פשוט מחפשים את בת הזוג.","המילה הראשונה היא: אני.","אוכלים אותי בחנוכה, יש בי ריבה ועליי אבקת סוכר."],
+  fact:"בחנוכה אוכלים מאכלים מטוגנים בשמן – סופגניות ולביבות – כדי לזכור את נס פך השמן."},
+ {title:"חדר 3: חדר האותות",cipher:"morse",
+  story:"מכשיר ישן מתחיל לצפצף: צפצוף קצר, צפצוף ארוך… זו הודעה בקוד מורס! מישהו שואל אתכם שאלה.",
+  plain:"כמה ימים דלק השמן",q:"ענו על השאלה:",keys:["שמונה","8"],answer:"שמונה",
+  hints:["כל ריבוע הוא אות אחת. חפשו את הנקודות והקווים בטבלת המורס בארגז הכלים.","המילה הראשונה היא: כמה.","פך שמן קטן הספיק ליום אחד בלבד – אבל הוא דלק… ימים! בדיוק כמו ימי חנוכה."],
+  fact:"המכבים מצאו במקדש פך שמן קטן אחד. הוא היה אמור להספיק ליום אחד – ודלק שמונה ימים!"},
+ {title:"חדר 4: שער היציאה",cipher:"caesar",
+  story:"הנה השער! מעליו תלויה חנוכיה גדולה, ולידה עוד חידה בצופן קיסר. פתרו אותה – והשער ייפתח.",
+  plain:"בעזרתי מדליקים את כל הנרות",q:"מי אני?",keys:["שמש"],answer:"השמש",
+  hints:["שוב צופן קיסר: זוזו 3 אותיות אחורה.","המילה הראשונה היא: בעזרתי.","אני הנר התשיעי בחנוכיה. אני עומד קצת בצד, ובדרך כלל גבוה יותר."],
+  fact:"השמש הוא ״עוזר״: מדליקים אותו קודם, ובעזרתו מדליקים את שאר הנרות."}
+];
+const norm=s=>s.replace(/[֑-ׇ]/g,"").replace(/[ךםןףץ]/g,c=>FIN[c]).replace(/[^א-ת0-9]/g,"");
+
+let st={solved:0,view:0,hints:[0,0,0,0],start:null,end:null};
+try{const s=JSON.parse(localStorage.getItem("hanuk-escape")||"null");if(s&&typeof s.solved==="number")st={...st,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem("hanuk-escape",JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+// hanukkiah
+const xs=[60,110,160,210,330,380,430,480];
+$("arms").innerHTML=xs.map(x=>`<path d="M${x} 150 Q${x} 215 270 218" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/><rect x="${x-17}" y="140" width="34" height="12" rx="4" fill="url(#gold)"/>`).join("")+`<rect x="249" y="92" width="42" height="12" rx="4" fill="url(#gold)"/><rect x="262" y="100" width="16" height="56" fill="url(#gold)"/>`;
+const candle=(x,y,i)=>`<circle cx="${x}" cy="${y-18}" r="34" fill="url(#glow)" class="flame" data-f="${i}"/><rect x="${x-9}" y="${y}" width="18" height="${i<0?42:50}" rx="3" fill="${i<0?"#ffe39a":"#f3ecff"}"/><rect x="${x-1}" y="${y-6}" width="2" height="7" fill="#333"/><path d="M${x} ${y-36} C${x+11} ${y-20} ${x+7} ${y-6} ${x} ${y-6} C${x-7} ${y-6} ${x-11} ${y-20} ${x} ${y-36}Z" fill="url(#fl)" class="flame" data-f="${i}"/>`;
+$("candles").innerHTML=candle(270,50,-1)+xs.map((x,i)=>candle(x,90,i)).join("");
+function light(){
+  const n=st.solved*2;
+  document.querySelectorAll(".flame").forEach(f=>{const i=+f.dataset.f;f.classList.toggle("on",i<0?st.start!==null||st.solved>0:i>=8-n)});
+}
+
+// steps
+function steps(){
+  $("steps").innerHTML=ROOMS.map((r,i)=>{
+    const cls=i<st.solved?"done":"",cur=i===st.view?" cur":"";
+    const lock=i>st.solved;
+    return `<button class="step ${cls}${cur}" data-i="${i}" ${lock?"disabled":""} aria-label="${r.title}${lock?" – נעול":""}">${i<st.solved?"✓ ":""}${r.title.split(":")[0]}${lock?" · נעול":""}</button>`;
+  }).join("")+(st.solved===ROOMS.length?`<button class="step done${st.view===4?" cur":""}" data-i="4">✓ יצאנו!</button>`:"");
+}
+$("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;st.view=+b.dataset.i;save();render()});
+
+function msgHTML(r){
+  return r.plain.split(" ").map(w=>`<div class="word">${[...w].map(c=>`<div class="tile"><div class="sym t-${r.cipher}${r.cipher==="morse"?" morse":""}">${enc[r.cipher](c)}</div><input class="slot" maxlength="1" aria-label="האות שפיענחתם"></div>`).join("")}</div>`).join("");
+}
+function room(){
+  if(st.view>=ROOMS.length) return winHTML();
+  const i=st.view,r=ROOMS[i],solved=i<st.solved,h=st.hints[i];
+  return `<span class="tag t-${r.cipher}">${NAMES[r.cipher]}</span>
+  <h2>${r.title}</h2><p class="story">${r.story}</p>
+  <div class="msg">${msgHTML(r)}</div>
+  <p class="note">כתבו בתיבה שמתחת לכל סימן את האות שפיענחתם.${r.cipher==="morse"?" רווח גדול מפריד בין מילים.":""}</p>
+  ${solved?`<div class="fact"><b>✓ פתרתם: ${r.answer}!</b><br>${r.fact}</div><button class="btn-gold" id="next">${i+1<ROOMS.length?"לחדר הבא":"לשער היציאה"}</button>`:
+  `<p class="riddle-q">פענחתם? ${r.q}</p>
+  <form class="ans" id="ans"><input id="ansIn" autocomplete="off" placeholder="כתבו את התשובה בעברית" aria-label="התשובה"><button class="btn-gold">פתחו את המנעול</button></form>
+  <p class="fb" id="fb" role="status"></p>`}
+  <div class="hints"><button class="btn-ghost" id="hintBtn" ${h>=3?"disabled":""}>${h>=3?"אין עוד רמזים":"צריכים רמז? ("+(3-h)+" נשארו)"}</button>
+  ${h?`<ol>${r.hints.slice(0,h).map(t=>`<li>${t}</li>`).join("")}</ol>`:""}</div>`;
+}
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function winHTML(){
+  const t=st.start&&st.end?`<p>יצאתם תוך <b>${fmt(st.end-st.start)}</b> דקות. ${st.hints.reduce((a,b)=>a+b,0)} רמזים בשימוש.</p>`:"";
+  return `<div class="win"><span class="tag t-caesar">משימה הושלמה</span><h2>יצאתם לחופשי!</h2>
+  <p>כל שמונת הנרות דולקים, והשער נפתח. כל הכבוד, סוכנים!</p>${t}
+  <div class="fact"><b>הודעה אחרונה מהמטה, בצופן קיסר:</b><div class="msg" style="margin-top:10px">${msgHTML({plain:"חג אורים שמח",cipher:"caesar"})}</div>פענחו אותה – זו הברכה שלנו אליכם.</div>
+  <p>משימת בונוס: הצפינו ברכת חנוכה לחבר או לחברה באחד משלושת הצפנים.</p></div>`;
+}
+function render(){
+  steps();$("room").innerHTML=room();light();
+  const f=$("ans");
+  if(f) f.addEventListener("submit",e=>{
+    e.preventDefault();const r=ROOMS[st.view],v=norm($("ansIn").value);
+    if(!v){$("fb").textContent="כתבו תשובה קודם.";return}
+    if(r.keys.some(k=>v.includes(norm(k)))){
+      if(st.start===null)st.start=Date.now();
+      st.solved=Math.max(st.solved,st.view+1);if(st.solved===ROOMS.length&&!st.end)st.end=Date.now();save();render();
+    }else{$("fb").className="fb bad";$("fb").textContent="המנעול לא נפתח… בדקו את הפענוח ונסו שוב!";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
+  });
+  const n=$("next");if(n)n.addEventListener("click",()=>{st.view=Math.min(st.view+1,ROOMS.length);save();render();$("room").scrollIntoView({behavior:"smooth",block:"start"})});
+  const hb=$("hintBtn");if(hb)hb.addEventListener("click",()=>{st.hints[st.view]=Math.min(3,st.hints[st.view]+1);save();render()});
+  const r=ROOMS[st.view];showKit(r?r.cipher:kit);
+}
+$("room").addEventListener("input",e=>{if(e.target.classList.contains("slot")&&e.target.value){const all=[...document.querySelectorAll("#room .slot")];const nx=all[all.indexOf(e.target)+1];if(nx)nx.focus()}});
+
+// toolkit
+const KITS={
+ caesar:()=>`<div class="grid">${[...A].map(c=>`<div class="pair"><span>${enc.caesar(c)}</span><b>${c}</b></div>`).join("")}</div><p>למעלה: האות המוצפנת. למטה: האות הרגילה. כדי לפענח, מחפשים את האות המוצפנת וקוראים את האות שמתחתיה.</p>`,
+ atbash:()=>`<div class="grid">${[...A.slice(0,11)].map(c=>`<div class="pair"><b>${c}</b><span>${enc.atbash(c)}</span></div>`).join("")}</div><p>כל אות מתחלפת בבת הזוג שלה, בשני הכיוונים: א↔ת, ב↔ש, ג↔ר…</p>`,
+ morse:()=>`<div class="grid m">${[...A].map(c=>`<div class="pair"><b>${c}</b><span class="mc">${MORSE[c]}</span></div>`).join("")}</div><p>• = צפצוף קצר, – = צפצוף ארוך.</p>`
+};
+let kit="caesar";
+function showKit(k){kit=k;$("tabs").innerHTML=Object.keys(KITS).map(x=>`<button class="tab k-${x}" role="tab" data-k="${x}" aria-selected="${x===kit}">${NAMES[x]}</button>`).join("");$("kitBody").innerHTML=KITS[kit]()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showKit(b.dataset.k)});
+
+// timer
+const LIMIT=45*60*1000;
+function tick(){
+  const c=$("clock");
+  if(st.start===null){c.textContent="45:00";return}
+  const left=LIMIT-((st.end||Date.now())-st.start);
+  c.textContent=left>0?fmt(left):"00:00";c.classList.toggle("low",left<5*60*1000);
+  $("startBtn").textContent=st.end?"יצאתם!":left>0?"השעון רץ…":"הזמן נגמר – אפשר להמשיך!";
+}
+$("startBtn").addEventListener("click",()=>{if(st.start===null){st.start=Date.now();save();light();tick()}});
+let armed=false;
+$("resetBtn").addEventListener("click",e=>{
+  if(!armed){armed=true;e.target.textContent="בטוחים? לחצו שוב";setTimeout(()=>{armed=false;e.target.textContent="התחלה מחדש"},3000);return}
+  armed=false;e.target.textContent="התחלה מחדש";st={solved:0,view:0,hints:[0,0,0,0],start:null,end:null};save();$("startBtn").textContent="התחילו את השעון";render();tick();
+});
+setInterval(tick,1000);
+
+$("answers").innerHTML=ROOMS.map((r,i)=>`<tr><td>${i+1}</td><td>${NAMES[r.cipher]}</td><td>${r.plain}</td><td>${r.answer}</td></tr>`).join("")+`<tr><td>סיום</td><td>${NAMES.caesar}</td><td>חג אורים שמח</td><td>–</td></tr>`;
+render();tick();
+}
+</script>
+</body>
+</html>
